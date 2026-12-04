@@ -1,804 +1,217 @@
-# FlowMaster - 专业的网络流量实时监控系统
-
-[![Version](https://img.shields.io/badge/version-1.1.7-blue.svg)](https://github.com/vbskycn/FlowMaster)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node.js-14.0.0+-green.svg)](https://nodejs.org/)
-[![Vue.js](https://img.shields.io/badge/vue.js-3.2.31+-green.svg)](https://vuejs.org/)
-
-![FlowMaster](assets/FlowMaster.jpg)
-
-## 📋 目录
-
-- [项目介绍](#项目介绍)
-- [✨ 核心特性](#-核心特性)
-- [🛠️ 技术架构](#️-技术架构)
-- [📦 快速开始](#-快速开始)
-- [🔧 配置说明](#-配置说明)
-- [📚 API 文档](#-api-文档)
-- [🚀 高级功能](#-高级功能)
-- [🔍 故障排除](#-故障排除)
-- [⚡ 性能优化](#-性能优化)
-- [👨‍💻 开发指南](#-开发指南)
-- [🤝 贡献指南](#-贡献指南)
-- [📄 开源协议](#-开源协议)
-
-## 📝 项目介绍
-
-FlowMaster 是一个基于 **vnstat** 的专业网络流量监控系统，采用现代化的 Web 技术栈构建。系统提供实时流量监控、多维度数据分析、智能缓存管理、性能监控等高级功能，让网络流量监控变得简单而强大。
-
-### 🎯 设计理念
-
-- **高性能**: 智能缓存系统，LRU算法优化，内存使用监控
-- **高可用**: 完善的错误处理，自动诊断，降级机制
-- **易扩展**: 模块化设计，RESTful API，支持多网卡
-- **用户友好**: 响应式界面，深色主题，实时更新
-
-## ✨ 核心特性
-
-### 🚀 实时监控
-- **实时流量图表**: 基于Chart.js的动态图表，支持实时数据更新
-- **速度监控**: 接收/发送速度实时显示（kb/秒）
-- **数据包统计**: 实时数据包传输统计
-- **自动刷新**: 可配置的自动刷新间隔（1秒-60秒）
-
-### 📊 多维度统计
-- **分钟统计**: 最近5分钟流量数据，30秒缓存
-- **小时统计**: 最近12小时数据，1分钟缓存
-- **日统计**: 最近12天数据，2分钟缓存
-- **月统计**: 最近30天数据，5分钟缓存
-- **年统计**: 年度数据，10分钟缓存
-
-### 🌐 智能网卡管理
-- **自动检测**: 自动发现和验证可用网络接口
-- **优先级排序**: 物理网卡优先，虚拟接口靠后
-- **多接口支持**: 支持eth、ens、enp、wlan、bond、docker等接口
-- **接口验证**: 自动验证接口有效性
-
-### 💾 智能缓存系统
-- **LRU缓存**: 最近最少使用算法
-- **内存监控**: 实时监控缓存内存使用
-- **缓存统计**: 命中率、缓存条目、内存使用统计
-- **自动清理**: 定期清理过期缓存
-- **可配置**: 支持自定义缓存大小和内存限制
-
-### 🔍 系统监控
-- **性能监控**: 响应时间、请求计数、平均响应时间
-- **内存监控**: RSS、堆内存、外部内存使用
-- **服务器状态**: 运行时间、平台信息、vnstat状态
-- **诊断功能**: 自动诊断连接问题和vnstat配置
-
-### 🎨 用户界面
-- **响应式设计**: 完美适配桌面和移动设备
-- **深色主题**: 支持深色/浅色主题切换
-- **实时图表**: 基于Chart.js的交互式图表
-- **数据表格**: 格式化的数据展示
-- **加载状态**: 优雅的加载动画
-
-### 📅 高级查询
-- **日期范围查询**: 自定义时间段数据查询
-- **单位统一**: 自动单位转换和归一化
-- **数据过滤**: 智能过滤无效数据
-- **图表渲染**: 查询结果图表展示
-
-## 🛠️ 技术架构
-
-### 后端技术栈
-| 组件 | 技术 | 版本 | 说明 |
-|------|------|------|------|
-| **运行时** | Node.js | 14.0.0+ | JavaScript运行时环境 |
-| **Web框架** | Express.js | 4.18.2+ | 轻量级Web应用框架 |
-| **跨域处理** | CORS | 2.8.5+ | 跨域资源共享 |
-| **进程管理** | PM2 | 最新 | 生产环境进程管理器 |
-| **监控工具** | vnstat | 2.0.0+ | 网络流量监控工具 |
-
-### 前端技术栈
-| 组件 | 技术 | 版本 | 说明 |
-|------|------|------|------|
-| **框架** | Vue.js | 3.2.31+ | 渐进式JavaScript框架 |
-| **UI框架** | Bootstrap | 5.1.3+ | 响应式CSS框架 |
-| **图表库** | Chart.js | 4.4.1+ | 交互式图表库 |
-| **HTTP客户端** | Axios | 0.26.0+ | Promise-based HTTP客户端 |
-| **图标库** | Bootstrap Icons | 1.8.0+ | 图标字体库 |
-
-### 系统架构
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   前端界面      │    │   API网关       │    │   vnstat工具    │
-│   (Vue.js)      │◄──►│   (Express)     │◄──►│   (系统命令)    │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-                              │
-                              ▼
-                       ┌─────────────────┐
-                       │   缓存系统      │
-                       │   (LRU Cache)   │
-                       └─────────────────┘
-```
-
-## 📦 快速开始
-
-### 环境要求
-
-| 组件 | 最低版本 | 推荐版本 | 说明 |
-|------|----------|----------|------|
-| **Node.js** | 14.0.0 | 18.0.0+ | JavaScript运行时 |
-| **vnstat** | 2.0.0 | 2.10+ | 网络监控工具 |
-| **npm** | 6.0.0 | 8.0.0+ | 包管理器 |
-| **操作系统** | Linux | Ubuntu 20.04+ | 支持vnstat的系统 |
-
-### 🚀 一键部署
-
-**国际网络：**
-```bash
-curl -o install.sh https://raw.githubusercontent.com/vbskycn/FlowMaster/main/install.sh && chmod +x install.sh && sudo ./install.sh
-```
-
-**国内网络：**
-```bash
-curl -o install.sh https://gh-proxy.com/https://raw.githubusercontent.com/vbskycn/FlowMaster/main/install.sh && chmod +x install.sh && sudo ./install.sh
-```
-
-### 📋 服务管理命令
-
-```bash
-# 启动服务
-flowmaster start
-
-# 停止服务
-flowmaster stop
-
-# 重启服务
-flowmaster restart
-
-# 查看状态
-flowmaster status
-
-# 查看日志
-flowmaster logs
-
-# 卸载服务
-flowmaster uninstall
-```
-
-### 🌐 访问系统
-
-安装完成后，通过浏览器访问：`http://服务器IP:10089`
-
-> ⚠️ **注意**: 请确保防火墙已放行 10089 端口
-
-## 🔧 配置说明
-
-### 环境变量配置
-
-创建 `.env` 文件或设置环境变量：
-
-```bash
-# 服务器配置
-PORT=10089                          # 服务端口
-NODE_ENV=production                 # 运行环境
-
-# 缓存配置
-CACHE_MAX_SIZE=100                  # 最大缓存条目数
-CACHE_MAX_MEMORY_MB=50              # 最大缓存内存(MB)
-CACHE_CLEANUP_INTERVAL=60000        # 缓存清理间隔(ms)
-MEMORY_MONITOR_INTERVAL=300000      # 内存监控间隔(ms)
-```
-
-### PM2 配置
-
-创建 `ecosystem.config.js` 文件：
-
-```javascript
-module.exports = {
-  apps: [{
-    name: "flowmaster",
-    script: "server.js",
-    instances: 1,
-    autorestart: true,
-    watch: false,
-    max_memory_restart: "1G",
-    env: {
-      NODE_ENV: "production",
-      PORT: 10089,
-      CACHE_MAX_SIZE: 100,
-      CACHE_MAX_MEMORY_MB: 50
-    },
-    env_production: {
-      NODE_ENV: "production"
-    }
-  }]
-};
-```
-
-### 手动安装步骤
-
-#### 1. 安装依赖
-
-```bash
-# Ubuntu/Debian
-sudo apt-get update
-sudo apt-get install vnstat
-
-# CentOS/RHEL
-sudo yum install vnstat
-
-# 启动vnstat服务
-sudo systemctl enable vnstat
-sudo systemctl start vnstat
-```
-
-#### 2. 安装Node.js和PM2
-
-```bash
-# 安装Node.js (推荐使用nvm)
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-source ~/.bashrc
-nvm install 18
-nvm use 18
-
-# 安装PM2
-npm install -g pm2
-pm2 startup
-```
-
-#### 3. 部署应用
-
-```bash
-# 克隆项目
-git clone https://github.com/vbskycn/FlowMaster.git
-cd FlowMaster
-
-# 安装依赖
-npm install
-
-# 启动服务
-pm2 start ecosystem.config.js
-pm2 save
-
-# 调试启动
-npm install
-node server.js
-```
-
-#### 6. PM2 管理命令
-
-```bash
-# 查看服务状态
-pm2 status flowmaster
-
-# 查看服务日志
-pm2 logs flowmaster
-
-# 重启服务
-pm2 restart flowmaster
-
-# 停止服务
-pm2 stop flowmaster
-
-# 删除服务
-pm2 delete flowmaster
-
-# 查看详细信息
-pm2 show flowmaster
-
-# 监控服务
-pm2 monit
-```
-
-默认访问地址：`http://localhost:10089`
-
-#### 7. 更新脚本
-
-##### 一键自动更新
-
-- **国际网络用户**（可直接访问 GitHub）：
-
-```bash
-curl -o install.sh https://raw.githubusercontent.com/vbskycn/FlowMaster/main/install.sh && chmod +x install.sh && sudo ./install.sh
-```
-
-- **国内网络用户**（推荐使用加速代理）：
-
-```bash
-curl -o install.sh https://gh-proxy.com/https://raw.githubusercontent.com/vbskycn/FlowMaster/main/install.sh && chmod +x install.sh && sudo ./install.sh
-```
-
-- 运行后，脚本会弹出菜单，**请选择数字 3（更新 FlowMaster）**，即可自动拉取最新代码并重启服务。
-- 如果你是在/root 目录安装的，也可以直接 `sudo ./install.sh`，然后选择 3更新。
-
-##### 手动更新
-
-如果你是手动用源码部署的：
-
-```bash
-cd FlowMaster #进入脚本目录
-git pull #更新仓库
-pm2 restart flowmaster进程 #重启flowmaster进程
-```
-
-### 🔧 配置说明
-
-使用 PM2 设置环境变量：
-
-```bash
-# 设置端口
-pm2 start server.js --name flowmaster --env PORT=10089
-
-# 或在 ecosystem.config.js 中配置
-echo 'module.exports = {
-  apps: [{
-    name: "flowmaster",
-    script: "server.js",
-    env: {
-      PORT: 10089
-    }
-  }]
-}' > ecosystem.config.js
-
-# 使用配置文件启动
-pm2 start ecosystem.config.js
-```
-
-## 📖 使用说明
-
-1. 系统启动后，自动检测可用网卡
-2. 在界面上选择要监控的网卡
-3. 查看实时流量和历史统计数据
-4. 可开启自动刷新功能，实时更新数据
-
-## 📚 API 文档
-
-### 基础信息
-
-- **基础URL**: `http://localhost:10089`
-- **内容类型**: `application/json`
-- **字符编码**: `UTF-8`
-
-### 接口列表
-
-#### 1. 获取网络接口列表
-
-```http
-GET /api/interfaces
-```
-
-**响应示例：**
-```json
-{
-  "interfaces": ["eth0", "wlan0", "docker0"]
-}
-```
-
-#### 2. 获取统计数据
-
-```http
-GET /api/stats/{interface}/{period}
-```
-
-**参数说明：**
-- `interface`: 网络接口名称 (如: eth0)
-- `period`: 统计周期
-  - `l`: 实时数据
-  - `5`: 5分钟统计
-  - `h`: 小时统计
-  - `d`: 日统计
-  - `m`: 月统计
-  - `y`: 年统计
-
-**响应示例：**
-```json
-{
-  "data": [
-    "eth0 / 5 minute",
-    "时间 | 接收(MiB) | 发送(MiB) | 总计(MiB) | 平均速率",
-    "---",
-    "14:55 | 12.34 | 5.67 | 18.01 | 2.40 kb/s"
-  ]
-}
-```
-
-#### 3. 日期范围查询
-
-```http
-GET /api/stats/{interface}/range/{startDate}/{endDate}
-```
-
-**参数说明：**
-- `interface`: 网络接口名称
-- `startDate`: 开始日期 (YYYY-MM-DD)
-- `endDate`: 结束日期 (YYYY-MM-DD)
-
-#### 4. 获取版本信息
-
-```http
-GET /api/version
-```
-
-**响应示例：**
-```json
-{
-  "version": "1.1.7"
-}
-```
-
-#### 5. 缓存管理
-
-```http
-# 获取缓存统计
-GET /api/cache/stats
-
-# 清空缓存
-POST /api/cache/clear
-```
-
-#### 6. 系统监控
-
-```http
-# 获取内存使用
-GET /api/system/memory
-
-# 获取服务器状态
-GET /api/system/status
-
-# 测试vnstat
-GET /api/test/vnstat
-```
-
-### 错误处理
-
-所有API都遵循统一的错误响应格式：
-
-```json
-{
-  "error": "错误描述",
-  "timestamp": "2024-01-01T00:00:00.000Z",
-  "requestId": "abc123def"
-}
-```
-
-**常见HTTP状态码：**
-- `200`: 请求成功
-- `400`: 请求参数错误
-- `500`: 服务器内部错误
-- `503`: 服务暂时不可用
-- `504`: 请求超时
-
-## 🚀 高级功能
-
-### 智能缓存系统
-
-FlowMaster 实现了高效的缓存管理系统：
-
-- **LRU算法**: 最近最少使用策略
-- **内存监控**: 实时监控缓存内存使用
-- **自动清理**: 定期清理过期缓存
-- **统计信息**: 缓存命中率、条目数量等
-
-### 性能监控
-
-系统内置性能监控功能：
-
-- **响应时间**: 实时监控API响应时间
-- **请求统计**: 请求次数、平均响应时间
-- **内存使用**: 详细的内存使用情况
-- **缓存性能**: 缓存命中率和效率
-
-### 诊断系统
-
-自动诊断功能帮助快速定位问题：
-
-- **连接诊断**: 检查服务器连接状态
-- **vnstat测试**: 验证vnstat命令可用性
-- **配置检查**: 检查系统配置是否正确
-- **建议生成**: 根据诊断结果提供解决建议
-
-### 图表优化
-
-前端图表系统经过深度优化：
-
-- **实例池管理**: Chart.js实例复用
-- **防抖节流**: 避免频繁更新
-- **批量更新**: 批量处理图表更新
-- **内存清理**: 自动清理无用实例
-
-## 🔍 故障排除
-
-### 常见问题
-
-#### 1. vnstat命令不可用
-
-**症状**: 页面显示"vnstat命令不可用"错误
-
-**解决方案**:
-```bash
-# 检查vnstat是否安装
-which vnstat
-
-# 安装vnstat
-sudo apt-get install vnstat  # Ubuntu/Debian
-sudo yum install vnstat      # CentOS/RHEL
-
-# 启动vnstat服务
-sudo systemctl enable vnstat
-sudo systemctl start vnstat
-```
-
-#### 2. 端口被占用
-
-**症状**: 启动时显示"端口已被占用"
-
-**解决方案**:
-```bash
-# 查看端口占用
-netstat -tlnp | grep 10089
-
-# 修改端口
-export PORT=8080
-pm2 restart flowmaster
-```
-
-#### 3. 缓存问题
-
-**症状**: 数据更新缓慢或显示异常
-
-**解决方案**:
-```bash
-# 清空缓存
-curl -X POST http://localhost:10089/api/cache/clear
-
-# 重启服务
-pm2 restart flowmaster
-```
-
-#### 4. 内存使用过高
-
-**症状**: 系统内存使用持续增长
-
-**解决方案**:
-```bash
-# 调整缓存配置
-export CACHE_MAX_MEMORY_MB=25
-export CACHE_MAX_SIZE=50
-pm2 restart flowmaster
-```
-
-### 日志分析
-
-查看详细日志信息：
-
-```bash
-# 查看PM2日志
-pm2 logs flowmaster
-
-# 查看实时日志
-pm2 logs flowmaster --lines 100
-
-# 查看错误日志
-pm2 logs flowmaster --err
-```
-
-### 性能诊断
-
-使用内置诊断功能：
-
-1. 访问系统页面
-2. 点击"诊断问题"按钮
-3. 查看诊断结果和建议
-
-## ⚡ 性能优化
-
-### 系统优化建议
-
-#### 1. 缓存配置优化
-
-```bash
-# 生产环境推荐配置
-CACHE_MAX_SIZE=200              # 增加缓存条目
-CACHE_MAX_MEMORY_MB=100         # 增加缓存内存
-CACHE_CLEANUP_INTERVAL=300000   # 5分钟清理一次
-```
-
-#### 2. 网络接口优化
-
-- 优先监控主要网络接口
-- 避免监控虚拟接口（如docker、veth）
-- 定期检查接口状态
-
-#### 3. 系统资源优化
-
-```bash
-# 增加文件描述符限制
-echo "* soft nofile 65536" >> /etc/security/limits.conf
-echo "* hard nofile 65536" >> /etc/security/limits.conf
-
-# 优化内核参数
-echo "net.core.somaxconn = 65535" >> /etc/sysctl.conf
-sysctl -p
-```
-
-### 监控指标
-
-关键性能指标：
-
-- **响应时间**: < 100ms (正常), < 500ms (警告)
-- **缓存命中率**: > 80% (优秀), > 60% (良好)
-- **内存使用**: < 100MB (正常), < 200MB (警告)
-- **CPU使用率**: < 10% (正常), < 30% (警告)
-
-## 👨‍💻 开发指南
-
-### 本地开发环境
-
-#### 1. 克隆项目
-
-```bash
-git clone https://github.com/vbskycn/FlowMaster.git
-cd FlowMaster
-```
-
-#### 2. 安装依赖
-
-```bash
-npm install
-```
-
-#### 3. 启动开发服务器
-
-```bash
-# 开发模式启动
-npm run dev
-
-# 或直接启动
-node server.js
-```
-
-#### 4. 访问开发环境
-
-打开浏览器访问：`http://localhost:10089`
-
-### 项目结构
-
-```
-FlowMaster/
-├── server.js              # 主服务器文件
-├── package.json           # 项目配置
-├── README.md             # 项目文档
-├── .env.example          # 环境变量示例
-├── install.sh            # 安装脚本
-├── public/               # 静态资源
-│   ├── index.html        # 主页面
-│   ├── css/              # 样式文件
-│   │   ├── main.css      # 主样式
-│   │   └── dark-theme.css # 深色主题
-│   └── favicon.png       # 网站图标
-└── assets/               # 资源文件
-    └── FlowMaster1.1.3.jpg # 项目截图
-```
-
-### 代码规范
-
-- 使用ES6+语法
-- 遵循JavaScript标准规范
-- 添加适当的注释
-- 使用有意义的变量名
-
-### 测试
-
-```bash
-# 运行API测试
-curl http://localhost:10089/api/version
-
-# 测试vnstat
-curl http://localhost:10089/api/test/vnstat
-
-# 检查系统状态
-curl http://localhost:10089/api/system/status
-```
-
-## 🤝 贡献指南
-
-我们欢迎所有形式的贡献！
-
-### 贡献方式
-
-1. **报告问题**: 提交Issue报告bug或建议新功能
-2. **代码贡献**: 提交Pull Request改进代码
-3. **文档改进**: 完善文档和翻译
-4. **测试反馈**: 测试新功能并提供反馈
-
-### 开发流程
-
-1. Fork 本项目
-2. 创建功能分支：`git checkout -b feature/AmazingFeature`
-3. 提交更改：`git commit -m 'Add some AmazingFeature'`
-4. 推送分支：`git push origin feature/AmazingFeature`
-5. 提交 Pull Request
-
-### 提交规范
-
-提交信息格式：
-```
-type(scope): description
-
-[optional body]
-
-[optional footer]
-```
-
-**类型说明**:
-- `feat`: 新功能
-- `fix`: 修复bug
-- `docs`: 文档更新
-- `style`: 代码格式调整
-- `refactor`: 代码重构
-- `test`: 测试相关
-- `chore`: 构建过程或辅助工具的变动
-
-### 代码审查
-
-所有Pull Request都需要通过代码审查：
-
-- 代码质量检查
-- 功能测试验证
-- 文档更新确认
-- 性能影响评估
-
-## 📄 开源协议
-
-本项目采用 [MIT 协议](LICENSE) 开源。
-
-### 协议要点
-
-- ✅ 允许商业使用
-- ✅ 允许修改源码
-- ✅ 允许分发
-- ✅ 允许私人使用
-- ❌ 不提供担保
-
-## 📞 联系方式
-
-### 项目维护者
-
-**vbskycn**
-
-- GitHub: [@vbskycn](https://github.com/vbskycn)
-- 项目主页: [FlowMaster](https://github.com/vbskycn/FlowMaster)
-
-### 获取帮助
-
-- 📧 **提交Issue**: [GitHub Issues](https://github.com/vbskycn/FlowMaster/issues)
-- 📖 **查看文档**: [项目Wiki](https://github.com/vbskycn/FlowMaster/wiki)
-- 💬 **讨论交流**: [GitHub Discussions](https://github.com/vbskycn/FlowMaster/discussions)
-
-### 支持项目
-
-如果这个项目对你有帮助，欢迎：
-
-- ⭐ **Star**: 给项目点个星
-
-- 🍴 **Fork**: 复制项目到你的仓库
-
-- 💡 **贡献**: 提交代码或建议
-
-- 📢 **分享**: 推荐给其他开发者
-
-- 🍴直接请作者喝咖啡
-
-  ![dsm](assets/dsm.jpg)
+# FlowMaster
+
+[![Latest Release](https://img.shields.io/github/v/release/vbskycn/FlowMaster)](https://github.com/vbskycn/FlowMaster/releases/latest)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-在线演示站-10b981)](https://flowmaster.168668518.com/)
+[![Docs](https://img.shields.io/badge/Docs-FlowMaster%20官方文档-2563eb)](https://flowmaster-docs.168668518.com/)
+[![Docker Pulls](https://img.shields.io/docker/pulls/zhoujie218/flowmaster)](https://hub.docker.com/r/zhoujie218/flowmaster)
+[![License](https://img.shields.io/github/license/vbskycn/FlowMaster)](LICENSE)
+
+FlowMaster 是一个面向 Linux 服务器与多 VPS 集群的**超轻量级网络流量实时监控与统一管理中枢**。采用 **Go 静态单二进制 + 内置 SQLite + 现代化响应式 Web 界面** 构建，零 Node.js 运行时依赖，单机常驻内存仅约 **12 ~ 18 MB**，原生支持 **IPv4 / IPv6 双栈**、**自动放行宿主机防火墙**、**一主多从几十台机器集中对比查看**及**后台一键远程升级**。
+
+> *使用文档**：[https://flowmaster-docs.168668518.com/](https://flowmaster-docs.168668518.com/)
+
+![FlowMaster 多机总览与横向对比界面](assets/flowmaster-fleet.jpg)
+
+## 核心特性
+
+- **一主多从统一管理（支持几十上百台 VPS 集中管控）**：
+  - **同体合一**：同一个二进制/镜像既可独立单机使用，也可作为**主控中心（Hub）**或**被控节点（Agent）**；
+  - **默认主控分发多架构安装包（免连 GitHub）**：主控启动后自动在本地保留 `linux/amd64` 与 `linux/arm64` 双架构静态二进制包，页面点击「+ 添加服务器节点」**默认由主控机直接下发安装脚本与二进制包**，不同架构的国内机器均无需访问 GitHub 或第三方公共代理即可秒速安装上线；
+  - **多机总览对比与下钻详情**：一屏掌握所有机器在线状态、实时总带宽、今日/本月流量及横向排行对比图；点击任意机器即可像看本机一样查看其秒级波形、5m/h/d/m/y/区间明细，并可远程调整月度配额；
+  - **统一远程自升级**：主控后台支持勾选单台或全部二进制节点一键远程升级（优先从主控分发源拉取新包，自动核验 `SHA256SUMS` 并平滑重启）。
+- **极致轻量 + 混合流量引擎（SQLite + vnstat 双兼容）**：
+  - 直接读取 Linux `/proc/net/dev` 实现 1 秒级低开销实时吞吐推送（SSE），无需预装 `vnstat` 即可记录全周期流量；
+  - 支持 `Hybrid 智能融合` 或一键将宿主机原有 `/var/lib/vnstat` 历史账本无损合并导入内置数据库（纯只读不修改原文件）。
+- **IPv4 / IPv6 双栈 & 自动放行防火墙**：
+  - 默认双栈监听 `[::]:10089`，自动识别网卡 IPv4 与全局 IPv6 地址；
+  - 一键脚本自动检测并放行 `UFW`、`Firewalld` 及甲骨文云（Oracle Cloud）预设的 `iptables` / `ip6tables` 拦截规则。
+- **多通道告警（含国内直连）& 可视化备份还原**：
+  - 支持自定义每月账单重置日（1–31 号）、4 种计费方向（双向 / 仅上行 / 仅下行 / 单向取大）、**企业微信机器人、飞书自定义机器人（支持签名校验，国内机器直连推荐）**、Telegram Bot 与通用 Webhook 防 SSRF 通知，以及主控统一托管全集群掉线/恢复/流量/磁盘/内存告警；
+  - 内置 SQLite 一致性快照创建、下载到本地、列表还原与上传本地 `.tar.gz` 还原（自动校验完整性并留存保护快照）。
 
 ---
 
-## 🙏 致谢
+## 一键安装与更新脚本（默认推荐静态二进制部署）
 
-- [vnstat](https://github.com/vergoh/vnstat) - 强大的网络流量监控工具
-- [Vue.js](https://vuejs.org/) - 渐进式 JavaScript 框架
-- [Bootstrap](https://getbootstrap.com/) - 流行的前端组件库
-- [Chart.js](https://www.chartjs.org/) - 交互式图表库
-- [Express.js](https://expressjs.com/) - 快速、开放、极简的 Node.js Web 应用框架
-- [PM2](https://pm2.keymetrics.io/) - 生产环境进程管理器
+`install.sh` 内置**中国大陆网络自动检测与多节点 GitHub 代理回退机制**，**默认推荐静态二进制 (`systemd`) 部署**（极致省内存、原生读取宿主机网卡、支持网页一键自升级与主控多架构分发），同时提供 **Docker 容器部署**、**一键接入主控** 与 **保留数据安全卸载**。
 
-**感谢使用 FlowMaster！** 
+### 1. 下载脚本并启动交互菜单
 
-*让网络流量监控变得简单而强大*
+```bash
+curl -fsSL --connect-timeout 5 https://raw.githubusercontent.com/vbskycn/FlowMaster/main/install.sh -o install.sh || \
+curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/vbskycn/FlowMaster/main/install.sh -o install.sh
+chmod +x install.sh
+sudo ./install.sh
+```
 
+### 2. 非交互式常用一键命令
 
+```bash
+# 方式 A（默认推荐）：静态二进制 + systemd 一键部署或更新至最新版（极致省内存，支持网页一键远程升级与多架构主控分发）
+sudo ./install.sh binary
 
+# 方式 B（容器化备选）：Docker 一键部署或更新至最新版（自动放行 10089 防火墙）
+sudo ./install.sh docker
+
+# 方式 C：智能一键更新已部署的实例（自动识别二进制或 Docker 模式并升级，失败自动回滚）
+sudo ./install.sh update
+
+# 查看状态 / 安全卸载（仅移除程序与服务，完整保留流量数据库、配置与 /var/lib/vnstat）
+sudo ./install.sh status
+sudo ./install.sh uninstall
+```
+
+---
+
+## 多台机器集中管理教程（1 台主控 + N 台被控）
+
+如果你有几十台服务器希望在一个页面集中查看、对比和统一升级：
+
+1. **部署主控机（Hub）**：任选一台公网可达的机器（建议绑定双栈域名并反代 HTTPS，或直接使用公网 `IP:10089`），推荐执行 `sudo ./install.sh binary`（或 Docker 备选 `sudo ./install.sh docker`）完成部署，打开页面点击右上角 **「管理登录」** 设置管理员密码，进入 **「系统设置」** 勾选 **「开启主控模式（Hub 多机管理中枢）」** 并保存（普通单机和被控节点默认不显示多机与添加节点菜单）。开启主控模式后，主控会自动在本地缓存保留 `linux/amd64` 与 `linux/arm64` 双架构安装包（也可在后台「节点与分组」一键手动同步）。
+
+2. **生成接入命令（默认主控直发安装包，国内小鸡免连 GitHub）**：在主控顶部切换到 **「🌐 多机总览」** → 点击 **「+ 添加服务器节点」**，保持默认勾选 **「由本主控机直接分发安装脚本与二进制包」**（取消勾选才从 GitHub 或公共代理加速地址分发），点击生成并一键复制命令（形如）：
+
+   ```bash
+   curl -fsSL 'https://主控地址/api/v1/cluster/dist/install.sh?token=fm_专属节点密钥' -o install.sh && \
+   chmod +x install.sh && sudo ./install.sh join --hub 'https://主控地址' --token 'fm_专属节点密钥' --mirror-hub --name '香港-HK1'
+   ```
+
+3. **被控机粘贴执行**：在每台被控服务器上执行上述命令，脚本会直接从主控拉取通过 SHA-256 校验的静态二进制包完成部署、默认开放本机 `10089` 面板并放行系统防火墙（若不希望被控机开放本地 Web 端口，可使用弹窗中的 `--no-web` 纯探针命令），2 秒内即可在主控看到该机器实时网速与历史统计！
+
+4. **后续统一升级**：新版本发布后，只需先更新主控，再在主控「多机总览 → 🚀 统一远程升级」中全选在线节点点击升级，所有二进制被控节点即会优先从主控下载校验并平滑重启至新版本。
+
+---
+
+## 宝塔面板（Nginx）反向代理与 Cloudflare CDN 配置指南
+
+### 1. 宝塔面板反向代理必看注意事项
+
+在宝塔面板新建站点并为 FlowMaster（默认 `http://127.0.0.1:10089`）添加反向代理时，请注意以下 **5 点**：
+
+1. **严禁勾选「开启缓存」**：新建反代时不要开启宝塔静态缓存，否则 `/api/*` 实时数据与登录状态会被缓存。
+2. **关闭代理缓冲并调大读超时**：在反代配置文件中加入 `proxy_buffering off;` 与 `proxy_read_timeout 3600s;`，否则首页秒级网速（SSE）会卡顿延迟，且每 60 秒断流重连一次。
+3. **开启 `TRUST_PROXY=true` 并透传真实访客 IP**：
+   - 在 FlowMaster 配置中设置 `TRUST_PROXY=true`（二进制编辑 `/etc/flowmaster/flowmaster.env` 后执行 `sudo flowmaster-ctl restart`，Docker 添加 `-e TRUST_PROXY=true`），使系统自动按 HTTPS 启用 `Secure` Cookie 并按真实客户端 IP 执行登录防爆破限流（原生兼容识别 `CF-Connecting-IP` 与 `X-Forwarded-For`）。
+4. **宝塔 WAF / CC 防护白名单**：若启用了宝塔 Nginx 防火墙，请将 URL 前缀 `^/api/v1/cluster/` 加入 **URL 白名单**，防止几十台子节点每 3 秒一次的心跳上报被误判为 CC 攻击拉黑。
+5. **收敛宿主机监听地址（可选加固）**：配置好宝塔 `443` 反代后，可将 FlowMaster 的 `HOST` 改为 `127.0.0.1`，对外无需再暴露 `10089` 端口，浏览面板与子节点 `join` 统一走 `443` HTTPS。
+
+#### 宝塔「反向代理 → 配置文件」可直接替换的推荐配置：
+
+```nginx
+# PROXY-START/
+location ^~ /
+{
+    proxy_pass http://127.0.0.1:10089;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+
+    proxy_set_header Host $host;
+    # 若前端套了 Cloudflare，自动取 CF-Connecting-IP；未套 CDN 时自动回退 $remote_addr
+    set $real_client_ip $remote_addr;
+    if ($http_cf_connecting_ip != "") {
+        set $real_client_ip $http_cf_connecting_ip;
+    }
+    proxy_set_header X-Real-IP $real_client_ip;
+    proxy_set_header X-Forwarded-For $real_client_ip;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    # 关键：关闭缓冲与缓存，保证 SSE 秒级网速与 25s 反向长轮询实时透传
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+
+    # 允许后台上传本地备份归档一键还原
+    client_max_body_size 128m;
+}
+# PROXY-END/
+```
+
+### 2. Cloudflare CDN 兼容性与「双域名」最佳实践
+
+- **单域名直接开启 Cloudflare（小黄云）可用**：主从心跳与反向长轮询（服务端挂起 `25s`，远低于 Cloudflare `100s` 的 `524` 超时限制）均走标准 HTTP/HTTPS，开启 CDN 后仍可正常连接。若开启了 CF Bot Fight Mode / 质询盾，请在 Cloudflare `Security -> WAF -> Custom rules` 为 URI Path 前缀 `/api/v1/cluster/` 添加一条 **Skip（跳过质询）** 规则。
+- **双域名方案（国内机器多时强烈推荐）**：在同一个宝塔站点绑定两个域名：
+  - **日常查看域名**（如 `flow.example.com`，**开启 Cloudflare CDN 小黄云**）：浏览器打开面板走 CDN 加速并隐藏源站 IP；
+  - **节点接入专用域名**（如 `hub-direct.example.com`，**设为灰色云朵仅 DNS 直连**）：填在主控后台「主控公网接入地址」中，专门供国内/海外被控机器直连上报心跳与满速拉取主控分发的安装包，彻底避开晚高峰 CDN 减速与盾拦截。
+
+---
+
+## 手动 Docker 部署与升级
+
+官方同步发布 `linux/amd64` 与 `linux/arm64` 多架构镜像：
+
+- **Docker Hub**：`zhoujie218/flowmaster:2.5.2`（及 `zhoujie218/flowmaster:latest`）
+- **GitHub Container Registry**：`ghcr.io/vbskycn/flowmaster:2.5.2`（及 `ghcr.io/vbskycn/flowmaster:latest`）
+
+### `docker run` 部署（默认双栈 IPv4/IPv6）
+
+```bash
+mkdir -p /opt/flowmaster/data
+
+docker run -d \
+  --name flowmaster \
+  --restart unless-stopped \
+  --network host \
+  -e TZ=Asia/Shanghai \
+  -e HOST=:: \
+  -e PORT=10089 \
+  -v /opt/flowmaster/data:/data \
+  zhoujie218/flowmaster:2.5.2
+```
+
+> **提示**：
+>
+> - 如宿主机已有系统 `vnstat` 历史数据，可附加 `-v /var/lib/vnstat:/var/lib/vnstat:ro -e VNSTAT_DB_DIR=/var/lib/vnstat`。
+> - 云厂商控制台层面的安全组（如阿里云/腾讯云安全组、甲骨文云 Security Lists）位于操作系统外部，如需直接从公网访问 `10089` 面板请同步在云后台放行 TCP `10089`（纯探针 `--no-web` 被控节点无需放行任何入站端口）。
+
+### `docker compose` 部署与升级
+
+使用仓库中的 [compose.yaml](compose.yaml)：
+
+```bash
+docker compose up -d
+
+# 升级版本（建议升级前先在管理后台下载一份备份快照）
+docker pull zhoujie218/flowmaster:2.5.2
+docker compose up -d
+```
+
+---
+
+## 常用环境变量
+
+完整配置项见 [.env.example](.env.example)，反向代理与运维细节见 [安装、安全与运维指南](docs/operations.md)：
+
+| 变量          | 默认值                   | 说明                                                                   |
+|:------------- |:------------------------ |:---------------------------------------------------------------------- |
+| `HOST`        | `::`                     | 监听地址（默认 `::` 同时监听 IPv4 与 IPv6；可填 `127.0.0.1` 或 `::1`） |
+| `PORT`        | `10089`                  | HTTP 监听端口                                                          |
+| `DATA_DIR`    | `./data`（容器 `/data`） | SQLite 数据库、会话密钥、日志与备份持久化目录                          |
+| `HUB_URL`     | 空                       | 被控节点主动连接的主控地址（如 `https://hub.example.com`）             |
+| `HUB_TOKEN`   | 空                       | 主控生成的节点专属接入密钥（`fm_...`）                                 |
+| `NODE_NAME`   | 空                       | 被控节点上报展示名称（留空默认取主机名）                               |
+| `DISABLE_WEB` | `false`                  | 设为 `true` 时关闭本机 Web 端口，仅作为纯后台探针向主控上报            |
+| `TRUST_PROXY` | `false`                  | 位于可信 HTTPS 反向代理后方时设为 `true`                               |
+
+---
+
+## 文档导航
+
+- **官方文档站（推荐）**：[https://flowmaster-docs.168668518.com/](https://flowmaster-docs.168668518.com/)
+- [系统架构说明](docs/architecture.md)
+- [HTTP API 文档（含集群、v1 与旧版兼容端点）](docs/api.md)
+- [安装、安全与运维指南](docs/operations.md)
+- [开发与贡献指南](CONTRIBUTING.md)
+- [版本更新记录](CHANGELOG.md)
+
+## 获取帮助与支持
+
+- 问题反馈：[GitHub Issues](https://github.com/vbskycn/FlowMaster/issues)
+- 版本发布：[GitHub Releases](https://github.com/vbskycn/FlowMaster/releases)
+- Docker 镜像：[Docker Hub (`zhoujie218/flowmaster`)](https://hub.docker.com/r/zhoujie218/flowmaster)
+- 交流社区：[LINUX DO 社区](https://linux.do)（感谢 LINUX DO 社区与各位佬友的支持与建议）
+- 开源协议：[MIT](LICENSE)
+
+如果 FlowMaster 对你有帮助，欢迎支持项目：
+
+![支持项目](assets/dsm.jpg)
